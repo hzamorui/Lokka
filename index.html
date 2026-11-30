@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lokka Campus · Comida casera en tu campus en 2 min</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f4f7f5;
+      color: #0b2218;
+    }
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .bento-card {
+      background: #ffffff;
+      border: 1px solid #e2ebe5;
+      border-radius: 1.5rem;
+      box-shadow: 0 4px 20px -2px rgba(11, 34, 24, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .bento-card:hover {
+      box-shadow: 0 10px 28px -4px rgba(11, 34, 24, 0.09);
+    }
+    .mobile-frame {
+      max-width: 430px;
+      margin: 1.5rem auto;
+      border: 10px solid #0b2218;
+      border-radius: 3rem;
+      box-shadow: 0 25px 60px -15px rgba(11, 34, 24, 0.35);
+      overflow-x: hidden;
+      overflow-y: auto;
+      background: #f4f7f5;
+      min-height: 820px;
+      position: relative;
+    }
+    .mobile-frame .desktop-only {
+      display: none !important;
+    }
+    .mobile-frame .mobile-grid-1 {
+      grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+    }
+    .mobile-frame .mobile-bottom-nav {
+      display: flex !important;
+    }
+    @keyframes scanline {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(220%); }
+    }
+    .qr-scanner-bar {
+      animation: scanline 2.4s ease-in-out infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulseRing 2s infinite;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-lime-300 selection:text-slate-950">
+
+  <!-- Barra de control superior -->
+  <div class="bg-[#0b2218] text-white px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2 sticky top-0 z-50 border-b border-emerald-950">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex h-2 w-2 rounded-full bg-[#9ce82b] animate-pulse"></span>
+      <span class="font-semibold tracking-wide uppercase text-emerald-100">Prototipo · Lokka Campus</span>
+      <span class="hidden sm:inline text-emerald-700">|</span>
+      <span class="hidden sm:inline text-emerald-300/80">&lt; 4,50 €/plato · Smart Lockers</span>
+    </div>
+    <div class="flex items-center gap-1.5 bg-emerald-950/90 p-1 rounded-xl border border-emerald-800/50">
+      <button id="btn-view-desktop" onclick="setViewport('desktop')" class="px-3 py-1 rounded-lg font-bold bg-[#9ce82b] text-[#0b2218] transition cursor-pointer">
+        Vista Web
+      </button>
+      <button id="btn-view-mobile" onclick="setViewport('mobile')" class="px-3 py-1 rounded-lg font-bold text-emerald-200 hover:text-white transition cursor-pointer">
+        Vista App Móvil
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenedor principal adaptable -->
+  <div id="app-shell" class="transition-all duration-300 relative">
+
+    <!-- Header de la App -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <!-- Logotipo SVG Lokka -->
+        <button onclick="navigate('onboarding')" class="flex items-center gap-2.5 group text-left focus:outline-none cursor-pointer">
+          <div class="w-10 h-10 rounded-full bg-[#0b2218] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+              <rect x="4" y="9" width="20" height="13" rx="4" stroke="#9ce82b" stroke-width="2.4"/>
+              <path d="M7 9V7.5C7 6.11929 8.11929 5 9.5 5H18.5C19.8807 5 21 6.11929 21 7.5V9" stroke="#9ce82b" stroke-width="2.2"/>
+              <circle cx="11" cy="15.5" r="1.6" fill="#9ce82b"/>
+              <circle cx="17" cy="15.5" r="1.6" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-extrabold text-xl tracking-tight text-[#0b2218] leading-none">Lokka</span>
+              <span class="bg-[#e6f9c8] text-[#285207] text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full">CAMPUS</span>
+            </div>
+            <span class="text-[11px] text-slate-500 font-medium block mt-0.5">Tu tupper en taquilla · &lt; 4,50 € · 2 min</span>
+          </div>
+        </button>
+
+        <!-- Navegación Desktop -->
+        <nav class="desktop-only flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl">
+          <button onclick="navigate('onboarding')" data-nav="onboarding" class="nav-pill px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer">
+            Inicio
+          </button>
+          <button onclick="navigate('subscription')" data-nav="subscription" class="nav-pill px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer">
+            1. Mi Pack
+          </button>
+          <button onclick="navigate('menu')" data-nav="menu" class="nav-pill px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
+            2. Menú Semanal
+            <span id="nav-tray-badge" class="bg-[#0b2218] text-[#9ce82b] text-xs px-2 py-0.5 rounded-full font-extrabold">4/4</span>
+          </button>
+          <button onclick="navigate('locker')" data-nav="locker" class="nav-pill px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
+            3. Taquilla QR
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+          </button>
+        </nav>
+
+        <!-- Acceso directo Taquilla -->
+        <button onclick="navigate('locker')" class="bg-[#0b2218] hover:bg-emerald-900 text-white px-4 py-2.5 rounded-full text-xs font-extrabold flex items-center gap-2 transition shadow-sm cursor-pointer">
+          <span class="h-2 w-2 rounded-full bg-[#9ce82b]"></span>
+          <span>Taquilla #14</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENIDO DE PANTALLAS -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-28">
+
+      <!-- ========================================================= -->
+      <!-- PANTALLA 1: ONBOARDING / INICIO RÁPIDO                    -->
+      <!-- ========================================================= -->
+      <section id="view-onboarding" class="screen-view space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mobile-grid-1">
+          <!-- Hero -->
+          <div class="lg:col-span-7 bento-card p-6 sm:p-8 bg-gradient-to-br from-[#0b2218] via-[#102f21] to-[#17422f] text-white border-0 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-56 h-56 bg-[#9ce82b]/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="space-y-4 relative z-10">
+              <div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1 rounded-full text-xs font-semibold text-[#9ce82b]">
+                <span>⚡ Sin colas · Sin cocinar · Sin gastos de envío</span>
+              </div>
+              <h1 class="font-display text-3xl sm:text-4xl font-bold leading-tight tracking-tight">
+                Come casero en el campus por <span class="text-[#9ce82b]">menos de 4,50 €</span> y en <span class="underline decoration-[#9ce82b] decoration-4 underline-offset-4">2 minutos</span>.
+              </h1>
+              <p class="text-emerald-100/80 text-sm sm:text-base max-w-xl leading-relaxed">
+                Olvídate de gastar 10 € en bocadillos ultraprocesados o hacer 20 minutos de cola en cafetería. Elige tus tuppers de la semana y recógelos con tu QR en las taquillas refrigeradas de tu edificio.
+              </p>
+            </div>
+
+            <div class="pt-6 flex flex-wrap items-center gap-3 relative z-10">
+              <button onclick="navigate('subscription')" class="bg-[#9ce82b] hover:bg-[#b1f547] text-[#0b2218] font-extrabold px-6 py-3.5 rounded-2xl text-sm transition flex items-center gap-2 shadow-lg cursor-pointer">
+                <span>Armar mi pack semanal</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </button>
+              <button onclick="navigate('locker')" class="bg-white/10 hover:bg-white/15 text-white font-semibold px-5 py-3.5 rounded-2xl text-sm transition border border-white/15 cursor-pointer">
+                Abrir mi taquilla QR
+              </button>
+            </div>
+          </div>
+
+          <!-- Calculadora de ahorro -->
+          <div class="lg:col-span-5 bento-card p-6 flex flex-col justify-between bg-white">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[#285207] bg-[#e6f9c8] px-2.5 py-1 rounded-lg">Calculadora Campus</span>
+                <span class="text-xs font-semibold text-slate-400">vs. 10 €/día habitual</span>
+              </div>
+              <h2 class="font-display text-xl font-bold text-[#0b2218]">¿Cuánto ahorras al mes?</h2>
+              <p class="text-xs text-slate-500 mt-1">Selecciona los días que comes en la universidad:</p>
+
+              <div class="mt-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-xs font-semibold text-slate-600">Comidas por semana:</span>
+                  <span id="calc-days-label" class="font-display font-bold text-lg text-emerald-700">4 días / sem</span>
+                </div>
+                <input id="calc-days-slider" type="range" min="2" max="5" value="4" oninput="updateSavingsCalc(this.value)" class="w-full accent-emerald-700 cursor-pointer h-2 bg-slate-200 rounded-lg">
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1 font-medium">
+                  <span>2 días</span><span>3 días</span><span>4 días</span><span>5 días</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mt-4">
+              <div class="bg-emerald-50/90 border border-emerald-200 p-3.5 rounded-2xl">
+                <span class="text-[11px] font-semibold text-emerald-900 block">Ahorro mensual</span>
+                <span id="calc-monthly-save" class="font-display text-2xl font-extrabold text-emerald-700">+92 €</span>
+                <span class="text-[10px] text-emerald-700 block mt-0.5">Directo a tu bolsillo</span>
+              </div>
+              <div class="bg-[#f2fcd9] border border-[#c7ec7b] p-3.5 rounded-2xl">
+                <span class="text-[11px] font-semibold text-[#0b2218] block">Tiempo libre</span>
+                <span id="calc-time-save" class="font-display text-2xl font-extrabold text-[#0b2218]">14 hrs</span>
+                <span class="text-[10px] text-slate-600 block mt-0.5">Sin cocinar ni hacer cola</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Pasos -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-lg sm:text-xl font-bold text-[#0b2218]">Cómo funciona en 3 pasos</h2>
+            <span class="text-xs font-semibold text-slate-500">De tu móvil al microondas</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mobile-grid-1">
+            <div class="bento-card p-5">
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-9 h-9 rounded-xl bg-[#0b2218] text-[#9ce82b] font-display font-bold flex items-center justify-center text-base">1</span>
+                <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">Cada jueves</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-[#0b2218] mb-1.5">Elige tu pack semanal</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Selecciona 3, 4 o 5 platos caseros desde <strong>3,95 €</strong>. Pausa o modifica tu suscripción en 1 clic en época de exámenes.
+              </p>
+            </div>
+
+            <div class="bento-card p-5">
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-9 h-9 rounded-xl bg-emerald-700 text-white font-display font-bold flex items-center justify-center text-base">2</span>
+                <span class="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full">10 seg · 0 colas</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-[#0b2218] mb-1.5">Abre tu taquilla con QR</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Tus tuppers llegan refrigerados a <strong>3 °C</strong> al <em>Smart Locker</em> de tu facultad. Escanea tu QR y recoge tu comida al instante.
+              </p>
+            </div>
+
+            <div class="bento-card p-5">
+              <div class="flex items-center justify-between mb-4">
+                <span class="w-9 h-9 rounded-xl bg-[#9ce82b] text-[#0b2218] font-display font-bold flex items-center justify-center text-base">3</span>
+                <span class="text-xs font-bold text-orange-800 bg-orange-100 px-2.5 py-1 rounded-full">🔥 2:00 min</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-[#0b2218] mb-1.5">Calienta y listo</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Envase 100 % apto para microondas. En solo <strong>2 minutos</strong> tienes comida casera equilibrada con macros etiquetados.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PANTALLA 2: CONFIGURADOR DE SUSCRIPCIÓN FLEXIBLE          -->
+      <!-- ========================================================= -->
+      <section id="view-subscription" class="screen-view hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Paso 1 de 2 · Suscripción flexible</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#0b2218]">Elige tu pack semanal</h2>
+          </div>
+          <div class="inline-flex items-center gap-2 bg-[#e6f9c8] px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-[#285207]">
+            <span>✓ Todos los platos por menos de 4,50 €</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mobile-grid-1">
+          <!-- Pack 3 -->
+          <div onclick="selectPlan(3, 4.45)" id="plan-card-3" class="plan-card bento-card p-6 cursor-pointer border-2 border-slate-200 hover:border-emerald-500 transition relative">
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <span class="text-xs font-bold text-slate-400 uppercase">Pack Ligero</span>
+                <h3 class="font-display text-2xl font-bold text-[#0b2218]">3 Tuppers / sem</h3>
+              </div>
+              <span class="bg-slate-100 text-slate-700 text-xs font-extrabold px-2.5 py-1 rounded-lg">4,45 € / plato</span>
+            </div>
+            <div class="my-4">
+              <span class="font-display text-3xl font-extrabold text-[#0b2218]">13,35 €</span>
+              <span class="text-xs text-slate-500 font-medium">/ semana · envío gratis</span>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 space-y-1">
+              <div class="flex justify-between">
+                <span>Cafetería / delivery (3 días):</span>
+                <span class="line-through text-rose-500 font-semibold">~30,00 €</span>
+              </div>
+              <div class="flex justify-between text-emerald-700 font-bold">
+                <span>Ahorro semanal:</span>
+                <span>16,65 € (-55 %)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pack 4 -->
+          <div onclick="selectPlan(4, 4.25)" id="plan-card-4" class="plan-card bento-card p-6 cursor-pointer border-2 border-[#0b2218] ring-4 ring-lime-400/25 transition relative">
+            <div class="absolute -top-3 right-5 bg-[#9ce82b] text-[#0b2218] text-[11px] font-extrabold uppercase tracking-wide px-3 py-0.5 rounded-full shadow-sm">
+              🔥 Top Estudiantes
+            </div>
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <span class="text-xs font-bold text-emerald-700 uppercase">Pack Campus Pro</span>
+                <h3 class="font-display text-2xl font-bold text-[#0b2218]">4 Tuppers / sem</h3>
+              </div>
+              <span class="bg-[#0b2218] text-[#9ce82b] text-xs font-extrabold px-2.5 py-1 rounded-lg">4,25 € / plato</span>
+            </div>
+            <div class="my-4">
+              <span class="font-display text-3xl font-extrabold text-[#0b2218]">17,00 €</span>
+              <span class="text-xs text-slate-500 font-medium">/ semana · envío gratis</span>
+            </div>
+            <div class="bg-emerald-50/70 rounded-xl p-3 text-xs text-slate-700 space-y-1">
+              <div class="flex justify-between">
+                <span>Cafetería / delivery (4 días):</span>
+                <span class="line-through text-rose-500 font-semibold">~40,00 €</span>
+              </div>
+              <div class="flex justify-between text-emerald-800 font-bold">
+                <span>Ahorro semanal:</span>
+                <span>23,00 € (-57 %)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pack 5 -->
+          <div onclick="selectPlan(5, 3.95)" id="plan-card-5" class="plan-card bento-card p-6 cursor-pointer border-2 border-slate-200 hover:border-emerald-500 transition relative">
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <span class="text-xs font-bold text-slate-400 uppercase">Pack Full Week</span>
+                <h3 class="font-display text-2xl font-bold text-[#0b2218]">5 Tuppers / sem</h3>
+              </div>
+              <span class="bg-[#e6f9c8] text-[#285207] text-xs font-extrabold px-2.5 py-1 rounded-lg">3,95 € / plato</span>
+            </div>
+            <div class="my-4">
+              <span class="font-display text-3xl font-extrabold text-[#0b2218]">19,75 €</span>
+              <span class="text-xs text-slate-500 font-medium">/ semana · envío gratis</span>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 space-y-1">
+              <div class="flex justify-between">
+                <span>Cafetería / delivery (5 días):</span>
+                <span class="line-through text-rose-500 font-semibold">~50,00 €</span>
+              </div>
+              <div class="flex justify-between text-emerald-700 font-bold">
+                <span>Ahorro semanal:</span>
+                <span>30,25 € (-60 %)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selección de taquilla + Resumen -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mobile-grid-1">
+          <div class="lg:col-span-7 bento-card p-6 space-y-4">
+            <h3 class="font-display font-bold text-lg text-[#0b2218]">¿En qué taquilla del campus recoges?</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="selectCampusLocker('Edificio C · Politécnica (Hall Principal)')" class="loc-btn text-left p-3.5 rounded-2xl border-2 border-[#0b2218] bg-[#f4fbe6] transition cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-emerald-800">● Disponible · 3 °C</span>
+                  <span class="text-[11px] font-semibold text-slate-500">A 30m de aulas</span>
+                </div>
+                <p class="font-bold text-sm text-[#0b2218] mt-1">Edificio C · Politécnica</p>
+                <p class="text-xs text-slate-500">Hall Principal junto a microondas</p>
+              </button>
+
+              <button onclick="selectCampusLocker('Biblioteca Central · Planta Baja')" class="loc-btn text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 transition cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-emerald-700">● Disponible · 3 °C</span>
+                  <span class="text-[11px] font-semibold text-slate-500">Zona estudio</span>
+                </div>
+                <p class="font-bold text-sm text-[#0b2218] mt-1">Biblioteca Central</p>
+                <p class="text-xs text-slate-500">Planta Baja · Acceso 24h</p>
+              </button>
+
+              <button onclick="selectCampusLocker('Edificio A · Ciencias de la Salud')" class="loc-btn text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 transition cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-emerald-700">● Disponible · 3 °C</span>
+                  <span class="text-[11px] font-semibold text-slate-500">Planta 0</span>
+                </div>
+                <p class="font-bold text-sm text-[#0b2218] mt-1">Edificio A · Salud</p>
+                <p class="text-xs text-slate-500">Pasillo cafetería sur</p>
+              </button>
+
+              <button onclick="selectCampusLocker('Residencias Universitarias · Módulo 2')" class="loc-btn text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 transition cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-emerald-700">● Disponible · 3 °C</span>
+                  <span class="text-[11px] font-semibold text-slate-500">Residencias</span>
+                </div>
+                <p class="font-bold text-sm text-[#0b2218] mt-1">Residencias Campus</p>
+                <p class="text-xs text-slate-500">Entrada Módulo 2</p>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bento-card p-6 bg-[#0b2218] text-white border-0 flex flex-col justify-between">
+            <div class="space-y-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#9ce82b]">Resumen flexible</span>
+              <h3 class="font-display text-xl font-bold" id="sub-summary-title">Pack Campus Pro (4 tuppers)</h3>
+              <ul class="text-xs text-emerald-100/80 space-y-2 pt-1">
+                <li class="flex justify-between">
+                  <span>Precio por comida casera:</span>
+                  <strong class="text-[#9ce82b]" id="sub-summary-unit">4,25 €</strong>
+                </li>
+                <li class="flex justify-between">
+                  <span>Entrega refrigerada en campus:</span>
+                  <strong class="text-white">0,00 € (Gratis)</strong>
+                </li>
+                <li class="flex justify-between">
+                  <span>Taquilla asignada:</span>
+                  <strong class="text-white text-right" id="sub-summary-locker">Edificio C · Politécnica</strong>
+                </li>
+                <li class="flex justify-between border-t border-emerald-900 pt-2 text-sm">
+                  <span>Total semanal:</span>
+                  <strong class="font-display text-xl text-white" id="sub-summary-total">17,00 €</strong>
+                </li>
+              </ul>
+            </div>
+
+            <div class="pt-5 space-y-2">
+              <button onclick="navigate('menu')" class="w-full bg-[#9ce82b] hover:bg-[#b1f547] text-[#0b2218] font-extrabold py-3.5 rounded-2xl text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>Elegir mis <span id="sub-btn-count">4</span> platos de la semana</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </button>
+              <p class="text-[11px] text-center text-emerald-200/60">Pausa o cancela cualquier semana antes del jueves.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PANTALLA 3: SELECTOR DE MENÚ SEMANAL (FOTOS REALES)       -->
+      <!-- ========================================================= -->
+      <section id="view-menu" class="screen-view hidden space-y-5">
+        <!-- Tarjeta oscura gamificada de bandeja semanal -->
+        <div class="rounded-3xl p-5 sm:p-6 bg-[#0b2218] text-white shadow-lg space-y-4">
+          <div class="flex items-start gap-3.5">
+            <div id="tray-pill-counter" class="w-12 h-12 rounded-2xl bg-[#9ce82b] text-[#0b2218] font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+              4/4
+            </div>
+            <div class="flex-1 min-w-0">
+              <h2 class="font-display text-lg sm:text-xl font-bold leading-snug">
+                Tu Bandeja Semanal: <span id="tray-count-text" class="text-[#9ce82b]">4 / 4 tuppers</span>
+              </h2>
+              <p id="tray-status-desc" class="text-xs text-emerald-100/80 mt-0.5">
+                ¡Bandeja completa! Lista para enviar a tu taquilla refrigerada.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="confirmWeeklyOrder()" class="bg-[#9ce82b] hover:bg-[#b1f547] text-[#0b2218] font-extrabold px-5 py-2.5 rounded-2xl text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer shadow-md">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+              <span>Confirmar y enviar a taquilla</span>
+            </button>
+            <span class="text-xs font-semibold text-emerald-200/80">Total pack: <strong id="menu-total-price" class="text-white">17,00 €</strong></span>
+          </div>
+
+          <div class="w-full h-2.5 bg-emerald-950 rounded-full overflow-hidden">
+            <div id="tray-progress-bar" class="h-full bg-[#9ce82b] rounded-full transition-all duration-300" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Filtros rápidos -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1" id="menu-filters">
+          <button onclick="filterMenu('all')" data-filter="all" class="filter-chip bg-[#0b2218] text-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer">
+            Todos (8)
+          </button>
+          <button onclick="filterMenu('proteina')" data-filter="proteina" class="filter-chip bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer">
+            Alto en Proteína 💪
+          </button>
+          <button onclick="filterMenu('veggie')" data-filter="veggie" class="filter-chip bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer">
+            Vegetariano 🌱
+          </button>
+          <button onclick="filterMenu('singluten')" data-filter="singluten" class="filter-chip bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer">
+            Sin Gluten 🌾
+          </button>
+        </div>
+
+        <!-- Grid de platos con FOTOGRAFÍAS REALES -->
+        <div id="dishes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mobile-grid-1">
+          <!-- Renderizado dinámico por JS -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PANTALLA 4: ZONA "MI TAQUILLA" (SMART LOCKER + QR)        -->
+      <!-- ========================================================= -->
+      <section id="view-locker" class="screen-view hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Red Smart Lockers · Campus</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#0b2218]">Mi Taquilla Refrigerada</h2>
+          </div>
+          <div class="inline-flex items-center gap-2 bg-[#e6f9c8] text-[#285207] px-3.5 py-1.5 rounded-full text-xs font-extrabold">
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-600 animate-ping"></span>
+            <span>Pedido listo para recoger hoy</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mobile-grid-1">
+          <!-- Tarjeta Principal de Acción: Smart Locker + Botón QR -->
+          <div class="lg:col-span-7 bento-card p-6 sm:p-7 bg-gradient-to-br from-[#0b2218] to-[#133828] text-white border-0 flex flex-col justify-between space-y-6">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-[#9ce82b]">Taquilla Asignada</span>
+                <h3 class="font-display text-3xl font-extrabold mt-1 flex items-center gap-2.5">
+                  <span>Módulo C · #14</span>
+                  <span class="text-xs bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-1 rounded-lg font-semibold">❄️ 3,2 °C Óptimo</span>
+                </h3>
+                <p class="text-sm text-emerald-100/80 mt-1" id="locker-screen-location">Edificio C · Politécnica (Hall Principal)</p>
+              </div>
+              <div class="bg-white/10 px-3.5 py-2 rounded-2xl text-right border border-white/10">
+                <span class="text-[11px] text-emerald-200/80 block">Disponible hasta</span>
+                <span class="font-display font-bold text-sm text-[#9ce82b]">Hoy · 18:30 h</span>
+              </div>
+            </div>
+
+            <!-- Estado visual del pedido con fotos reales -->
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-white">Contenido en tu compartimento:</span>
+                <span class="text-[#9ce82b] font-bold" id="locker-tupper-count">4 tuppers listos</span>
+              </div>
+              <div id="locker-dishes-list" class="flex flex-wrap gap-2">
+                <!-- Se rellena con fotos circulares reales -->
+              </div>
+              <div class="pt-2 border-t border-white/10 flex items-center justify-between text-xs text-emerald-100/80">
+                <span>🔥 Microondas disponibles a 5 metros de la taquilla</span>
+                <span class="font-bold text-white">Calentar 2:00 min</span>
+              </div>
+            </div>
+
+            <!-- Botón de acción principal QR -->
+            <div class="space-y-3">
+              <button onclick="openQrModal()" class="w-full bg-[#9ce82b] hover:bg-[#b1f547] text-[#0b2218] font-extrabold py-4 px-6 rounded-2xl text-base transition flex items-center justify-center gap-3 shadow-xl cursor-pointer">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h6v6H3V4zm12 0h6v6h-6V4zM3 14h6v6H3v-6zm13 1h2v2h-2v-2zm3 3h2v2h-2v-2zm-3 2h2v1h-2v-1zm3-5h2v2h-2v-2z"/>
+                </svg>
+                <span>Desplegar Código QR de Apertura</span>
+              </button>
+              <p class="text-center text-xs text-emerald-200/70">Acerca el código QR al lector óptico de la taquilla #14 para abrir la puerta automáticamente.</p>
+            </div>
+          </div>
+
+          <!-- Mapa interactivo de taquillas en el campus -->
+          <div class="lg:col-span-5 bento-card p-6 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-display font-bold text-lg text-[#0b2218]">Mapa de Taquillas Campus</h3>
+                <span class="text-xs font-extrabold text-[#285207] bg-[#e6f9c8] px-2.5 py-1 rounded-lg">4 puntos activos</span>
+              </div>
+              <p class="text-xs text-slate-500">Pulsa un nodo para ver disponibilidad en tiempo real:</p>
+            </div>
+
+            <div class="relative bg-slate-100 rounded-2xl p-4 border border-slate-200 h-60 overflow-hidden select-none">
+              <svg class="w-full h-full" viewBox="0 0 360 210" fill="none">
+                <rect width="360" height="210" rx="14" fill="#F1F5F9"/>
+                <circle cx="70" cy="55" r="38" fill="#DCFCE7"/>
+                <circle cx="290" cy="160" r="45" fill="#DCFCE7"/>
+                <path d="M40 160 Q 180 110 320 50" stroke="#CBD5E1" stroke-width="10" stroke-linecap="round"/>
+                <path d="M90 45 L 250 165" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+                <rect x="45" y="130" width="65" height="38" rx="8" fill="#E2E8F0"/>
+                <text x="77" y="153" text-anchor="middle" font-size="9" font-weight="bold" fill="#475569">EDIF. A</text>
+                <rect x="225" y="25" width="75" height="38" rx="8" fill="#E2E8F0"/>
+                <text x="262" y="48" text-anchor="middle" font-size="9" font-weight="bold" fill="#475569">BIBLIOTECA</text>
+                <rect x="145" y="85" width="76" height="42" rx="8" fill="#0b2218"/>
+                <text x="183" y="109" text-anchor="middle" font-size="9" font-weight="bold" fill="#9ce82b">EDIF. C (TÚ)</text>
+                <rect x="235" y="140" width="75" height="36" rx="8" fill="#E2E8F0"/>
+                <text x="272" y="162" text-anchor="middle" font-size="9" font-weight="bold" fill="#475569">RESIDENCIAS</text>
+              </svg>
+
+              <button onclick="inspectMapNode('Edificio C · Politécnica', 'Tu taquilla #14 · 3,2 °C · 8 huecos libres')" class="absolute top-[42%] left-[46%] -translate-x-1/2 -translate-y-1/2 group cursor-pointer">
+                <span class="absolute inset-0 rounded-full bg-[#9ce82b] pulse-ring"></span>
+                <span class="relative flex h-7 w-7 items-center justify-center rounded-full bg-emerald-700 text-white text-xs font-extrabold border-2 border-white shadow-md">C</span>
+              </button>
+
+              <button onclick="inspectMapNode('Biblioteca Central', 'Planta Baja · 3,0 °C · 12 huecos libres')" class="absolute top-[20%] left-[72%] -translate-x-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full bg-[#0b2218] text-white text-[11px] font-bold border-2 border-white shadow hover:bg-emerald-700 transition cursor-pointer">
+                B
+              </button>
+
+              <button onclick="inspectMapNode('Edificio A · Salud', 'Hall Sur · 3,4 °C · 5 huecos libres')" class="absolute top-[70%] left-[22%] -translate-x-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full bg-[#0b2218] text-white text-[11px] font-bold border-2 border-white shadow hover:bg-emerald-700 transition cursor-pointer">
+                A
+              </button>
+
+              <button onclick="inspectMapNode('Residencias Campus', 'Módulo 2 · 3,1 °C · 9 huecos libres')" class="absolute top-[74%] left-[75%] -translate-x-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full bg-[#0b2218] text-white text-[11px] font-bold border-2 border-white shadow hover:bg-emerald-700 transition cursor-pointer">
+                R
+              </button>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between">
+              <div>
+                <p id="map-node-title" class="text-xs font-bold text-[#0b2218]">Edificio C · Politécnica</p>
+                <p id="map-node-detail" class="text-[11px] text-emerald-700 font-semibold">Tu taquilla #14 · 3,2 °C · 8 huecos libres</p>
+              </div>
+              <span class="text-[11px] font-bold bg-white border border-slate-200 px-2.5 py-1 rounded-lg text-slate-700">1 min a pie</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Toast de notificación (contenido dentro del marco móvil sin recortarse) -->
+    <div id="toast" onclick="hideToast()" class="fixed bottom-20 left-4 right-4 mx-auto max-w-sm bg-[#0b2218] text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl border border-emerald-800/80 hidden items-center gap-2.5 z-50 cursor-pointer">
+      <span class="h-2.5 w-2.5 rounded-full bg-[#9ce82b] shrink-0"></span>
+      <span id="toast-msg" class="leading-snug">Acción completada</span>
+    </div>
+
+    <!-- Navegación inferior fija en modo móvil -->
+    <nav class="mobile-bottom-nav hidden sticky bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 justify-around items-center z-40">
+      <button onclick="navigate('onboarding')" data-nav="onboarding" class="nav-pill-mob flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold text-slate-500 cursor-pointer">
+        <span>✨</span>
+        <span>Inicio</span>
+      </button>
+      <button onclick="navigate('subscription')" data-nav="subscription" class="nav-pill-mob flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold text-slate-500 cursor-pointer">
+        <span>📦</span>
+        <span>Mi Pack</span>
+      </button>
+      <button onclick="navigate('menu')" data-nav="menu" class="nav-pill-mob flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold text-slate-500 relative cursor-pointer">
+        <span>🍴</span>
+        <span>Menú</span>
+        <span id="mob-tray-badge" class="absolute -top-1 right-1 bg-orange-500 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-extrabold">4</span>
+      </button>
+      <button onclick="navigate('locker')" data-nav="locker" class="nav-pill-mob flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl text-[11px] font-bold text-slate-500 cursor-pointer">
+        <span>📲</span>
+        <span>Taquilla</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL INTERACTIVO DE CÓDIGO QR DE APERTURA                -->
+  <!-- ========================================================= -->
+  <div id="qr-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-5 shadow-2xl border border-slate-100 relative">
+      <button onclick="closeQrModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold cursor-pointer">
+        ✕
+      </button>
+
+      <div>
+        <span class="inline-block bg-[#e6f9c8] text-[#285207] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+          Llave Digital Activa
+        </span>
+        <h3 class="font-display text-2xl font-extrabold text-[#0b2218] mt-2">Taquilla #14 · Edif. C</h3>
+        <p class="text-xs text-slate-500">Escanea en el lector de la taquilla refrigerada</p>
+      </div>
+
+      <!-- Código QR SVG con línea de escaneo -->
+      <div class="relative mx-auto w-52 h-52 bg-[#0b2218] rounded-3xl p-4 flex items-center justify-center overflow-hidden shadow-inner">
+        <svg viewBox="0 0 120 120" class="w-full h-full">
+          <rect width="120" height="120" rx="12" fill="#FFFFFF"/>
+          <rect x="12" y="12" width="28" height="28" rx="4" stroke="#0b2218" stroke-width="6" fill="none"/>
+          <rect x="19" y="19" width="14" height="14" rx="2" fill="#0b2218"/>
+          <rect x="80" y="12" width="28" height="28" rx="4" stroke="#0b2218" stroke-width="6" fill="none"/>
+          <rect x="87" y="19" width="14" height="14" rx="2" fill="#0b2218"/>
+          <rect x="12" y="80" width="28" height="28" rx="4" stroke="#0b2218" stroke-width="6" fill="none"/>
+          <rect x="19" y="87" width="14" height="14" rx="2" fill="#0b2218"/>
+          <rect x="50" y="14" width="8" height="8" fill="#0b2218"/>
+          <rect x="64" y="22" width="8" height="16" fill="#0b2218"/>
+          <rect x="14" y="50" width="16" height="8" fill="#0b2218"/>
+          <rect x="38" y="48" width="10" height="10" fill="#10B981"/>
+          <rect x="52" y="52" width="16" height="16" rx="3" fill="#059669"/>
+          <rect x="74" y="48" width="10" height="10" fill="#0b2218"/>
+          <rect x="92" y="52" width="14" height="8" fill="#0b2218"/>
+          <rect x="48" y="74" width="8" height="14" fill="#0b2218"/>
+          <rect x="64" y="78" width="12" height="8" fill="#0b2218"/>
+          <rect x="84" y="82" width="8" height="24" fill="#0b2218"/>
+          <rect x="52" y="96" width="22" height="10" fill="#0b2218"/>
+          <rect x="98" y="94" width="10" height="12" fill="#10B981"/>
+        </svg>
+        <div class="qr-scanner-bar absolute inset-x-3 h-1 bg-[#9ce82b] shadow-[0_0_12px_#9ce82b] rounded-full"></div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-center gap-2 text-xs font-semibold text-slate-600">
+          <span>Código dinámico válido durante:</span>
+          <span id="qr-timer" class="font-display font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md">02:00</span>
+        </div>
+
+        <button id="btn-simulate-unlock" onclick="simulateLockerUnlock()" class="w-full bg-[#0b2218] hover:bg-emerald-900 text-white font-bold py-3 rounded-2xl text-sm transition cursor-pointer">
+          Simular escaneo en taquilla 🔓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      currentView: 'onboarding',
+      packSize: 4,
+      unitPrice: 4.25,
+      lockerLocation: 'Edificio C · Politécnica (Hall Principal)',
+      activeFilter: 'all',
+      // Cantidades por plato (permite sumar varias unidades del mismo plato como en tu captura)
+      quantities: { 1: 2, 2: 1, 3: 1 },
+      dishes: [
+        {
+          id: 1,
+          name: 'Pollo Teriyaki con Arroz Jazmín y Brócoli',
+          desc: 'Pechuga de corral glaseada suave, arroz aromático y floretes al vapor.',
+          kcal: 540,
+          protein: '42g proteína',
+          carbs: '56g HC',
+          badge: 'Alto en Proteína',
+          tags: ['proteina', 'singluten'],
+          time: '2:00 min',
+          image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 2,
+          name: 'Lentejas Estofadas de la Abuela con Verduras',
+          desc: 'Receta tradicional a fuego lento con zanahoria, calabaza y laurel.',
+          kcal: 480,
+          protein: '24g proteína',
+          carbs: '64g HC',
+          badge: 'Vegetariano',
+          tags: ['veggie', 'singluten'],
+          time: '2:00 min',
+          image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 3,
+          name: 'Salmón al Horno con Batata Asada y Espárragos',
+          desc: 'Lomo de salmón noruego con guarnición de batata dulce al romero.',
+          kcal: 560,
+          protein: '38g proteína',
+          carbs: '42g HC',
+          badge: 'Alto en Proteína',
+          tags: ['proteina', 'singluten'],
+          time: '2:00 min',
+          image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 4,
+          name: 'Pasta Integral Boloñesa de Ternera Gallega',
+          desc: 'Macarrones integrales al dente con ragú casero de tomate natural.',
+          kcal: 610,
+          protein: '39g proteína',
+          carbs: '68g HC',
+          badge: 'Alto en Proteína',
+          tags: ['proteina'],
+          time: '2:00 min',
+          image: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 5,
+          name: 'Curry Suave de Garbanzos, Espinacas y Basmati',
+          desc: 'Guiso cremoso con leche de coco ligera, cúrcuma y arroz basmati.',
+          kcal: 510,
+          protein: '21g proteína',
+          carbs: '62g HC',
+          badge: 'Vegetariano',
+          tags: ['veggie', 'singluten'],
+          time: '2:00 min',
+          image: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 6,
+          name: 'Pechuga de Pavo a la Plancha con Quinoa Tricolor',
+          desc: 'Filetes jugosos marinados a las finas hierbas con quinoa y verduras.',
+          kcal: 495,
+          protein: '44g proteína',
+          carbs: '45g HC',
+          badge: 'Alto en Proteína',
+          tags: ['proteina', 'singluten'],
+          time: '2:00 min',
+          image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 7,
+          name: 'Wok de Heura, Verduras Crujientes y Fideos Soba',
+          desc: 'Salteado estilo asiático con sésamo tostado y salsa soja baja en sal.',
+          kcal: 470,
+          protein: '27g proteína',
+          carbs: '54g HC',
+          badge: 'Vegetariano',
+          tags: ['veggie'],
+          time: '2:00 min',
+          image: 'https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 8,
+          name: 'Albóndigas Caseras en Salsa con Patata Panadera',
+          desc: 'Albóndigas artesanales tiernas con salsa española y patatas al horno.',
+          kcal: 585,
+          protein: '36g proteína',
+          carbs: '49g HC',
+          badge: 'Alto en Proteína',
+          tags: ['proteina', 'singluten'],
+          time: '2:00 min',
+          image: 'https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=800&q=80'
+        }
+      ]
+    };
+
+    function getTotalTuppers() {
+      return Object.values(state.quantities).reduce((sum, q) => sum + q, 0);
+    }
+
+    function setViewport(mode) {
+      const shell = document.getElementById('app-shell');
+      const btnD = document.getElementById('btn-view-desktop');
+      const btnM = document.getElementById('btn-view-mobile');
+
+      if (mode === 'mobile') {
+        shell.classList.add('mobile-frame');
+        btnM.className = 'px-3 py-1 rounded-lg font-bold bg-[#9ce82b] text-[#0b2218] transition cursor-pointer';
+        btnD.className = 'px-3 py-1 rounded-lg font-bold text-emerald-200 hover:text-white transition cursor-pointer';
+      } else {
+        shell.classList.remove('mobile-frame');
+        btnD.className = 'px-3 py-1 rounded-lg font-bold bg-[#9ce82b] text-[#0b2218] transition cursor-pointer';
+        btnM.className = 'px-3 py-1 rounded-lg font-bold text-emerald-200 hover:text-white transition cursor-pointer';
+      }
+    }
+
+    function navigate(viewId) {
+      state.currentView = viewId;
+      document.querySelectorAll('.screen-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById('view-' + viewId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        if (btn.dataset.nav === viewId) {
+          btn.classList.add('bg-white', 'text-[#0b2218]', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-white', 'text-[#0b2218]', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+
+      document.querySelectorAll('.nav-pill-mob').forEach(btn => {
+        if (btn.dataset.nav === viewId) {
+          btn.classList.add('bg-[#0b2218]', 'text-[#9ce82b]');
+          btn.classList.remove('text-slate-500');
+        } else {
+          btn.classList.remove('bg-[#0b2218]', 'text-[#9ce82b]');
+          btn.classList.add('text-slate-500');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateSavingsCalc(days) {
+      const d = parseInt(days, 10);
+      const unit = d === 5 ? 3.95 : (d === 4 ? 4.25 : 4.45);
+      const weeklySave = (10 - unit) * d;
+      const monthlySave = Math.round(weeklySave * 4);
+      const hoursSaved = Math.round(d * 0.85 * 4);
+
+      document.getElementById('calc-days-label').textContent = `${d} días / sem`;
+      document.getElementById('calc-monthly-save').textContent = `+${monthlySave} €`;
+      document.getElementById('calc-time-save').textContent = `${hoursSaved} hrs`;
+    }
+
+    function selectPlan(size, unitPrice) {
+      state.packSize = size;
+      state.unitPrice = unitPrice;
+
+      // Ajustar cantidades si superan el nuevo pack
+      while (getTotalTuppers() > size) {
+        const keys = Object.keys(state.quantities).filter(k => state.quantities[k] > 0);
+        const lastKey = keys[keys.length - 1];
+        state.quantities[lastKey]--;
+        if (state.quantities[lastKey] === 0) delete state.quantities[lastKey];
+      }
+      while (getTotalTuppers() < size) {
+        for (const d of state.dishes) {
+          if (getTotalTuppers() < size && !state.quantities[d.id]) {
+            state.quantities[d.id] = 1;
+          }
+        }
+      }
+
+      [3, 4, 5].forEach(n => {
+        const card = document.getElementById('plan-card-' + n);
+        if (n === size) {
+          card.classList.add('border-[#0b2218]', 'ring-4', 'ring-lime-400/25');
+          card.classList.remove('border-slate-200');
+        } else {
+          card.classList.remove('border-[#0b2218]', 'ring-4', 'ring-lime-400/25');
+          card.classList.add('border-slate-200');
+        }
+      });
+
+      const names = { 3: 'Pack Ligero (3 tuppers)', 4: 'Pack Campus Pro (4 tuppers)', 5: 'Pack Full Week (5 tuppers)' };
+      const total = (size * unitPrice).toFixed(2).replace('.', ',') + ' €';
+      const unitStr = unitPrice.toFixed(2).replace('.', ',') + ' €';
+
+      document.getElementById('sub-summary-title').textContent = names[size];
+      document.getElementById('sub-summary-unit').textContent = unitStr;
+      document.getElementById('sub-summary-total').textContent = total;
+      document.getElementById('menu-total-price').textContent = total;
+      document.getElementById('sub-btn-count').textContent = size;
+
+      renderMenu();
+      syncLockerSummary();
+      showToast(`Plan actualizado: ${size} tuppers (${unitStr}/plato)`);
+    }
+
+    function selectCampusLocker(locName) {
+      state.lockerLocation = locName;
+      document.querySelectorAll('.loc-btn').forEach(btn => {
+        if (btn.textContent.includes(locName.split('·')[0].trim())) {
+          btn.classList.add('border-[#0b2218]', 'bg-[#f4fbe6]');
+          btn.classList.remove('border-slate-200');
+        } else {
+          btn.classList.remove('border-[#0b2218]', 'bg-[#f4fbe6]');
+          btn.classList.add('border-slate-200');
+        }
+      });
+      document.getElementById('sub-summary-locker').textContent = locName.split('(')[0].trim();
+      document.getElementById('locker-screen-location').textContent = locName;
+      showToast(`Taquilla asignada: ${locName.split('(')[0].trim()}`);
+    }
+
+    function filterMenu(tag) {
+      state.activeFilter = tag;
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        if (chip.dataset.filter === tag) {
+          chip.className = 'filter-chip bg-[#0b2218] text-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer';
+        } else {
+          chip.className = 'filter-chip bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer';
+        }
+      });
+      renderMenu();
+    }
+
+    function changeQty(id, delta) {
+      const current = state.quantities[id] || 0;
+      const total = getTotalTuppers();
+
+      if (delta > 0) {
+        if (total >= state.packSize) {
+          showToast(`¡Bandeja completa (${state.packSize}/${state.packSize})! Quita un tupper o amplía tu pack.`);
+          return;
+        }
+        state.quantities[id] = current + 1;
+        if (getTotalTuppers() === state.packSize) {
+          showToast('¡Bandeja completa! Lista para enviar a tu taquilla.');
+        } else {
+          showToast(`Añadido a tu bandeja (${getTotalTuppers()}/${state.packSize})`);
+        }
+      } else if (delta < 0 && current > 0) {
+        state.quantities[id] = current - 1;
+        if (state.quantities[id] === 0) delete state.quantities[id];
+      }
+
+      renderMenu();
+      syncLockerSummary();
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById('dishes-grid');
+      const filtered = state.activeFilter === 'all'
+        ? state.dishes
+        : state.dishes.filter(d => d.tags.includes(state.activeFilter));
+
+      const unitStr = state.unitPrice.toFixed(2).replace('.', ',') + ' €';
+
+      grid.innerHTML = filtered.map(dish => {
+        const qty = state.quantities[dish.id] || 0;
+        const isSelected = qty > 0;
+        return `
+          <div class="bento-card p-3.5 flex flex-col justify-between group ${isSelected ? 'border-2 border-[#9ce82b] ring-2 ring-[#9ce82b]/30' : ''}">
+            <div>
+              <!-- Fotografía real del plato con degradado y badges -->
+              <div class="relative h-44 rounded-2xl overflow-hidden bg-slate-200 mb-3.5">
+                <img
+                  src="${dish.image}"
+                  alt="${dish.name}"
+                  loading="lazy"
+                  onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg,#0b2218,#1f513b)';"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25 pointer-events-none"></div>
+
+                <span class="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-[#0b2218] text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow-sm">
+                  ${dish.badge}
+                </span>
+
+                <span class="absolute top-3 right-3 bg-[#f9572a] text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
+                  🔥 ${dish.time}
+                </span>
+              </div>
+
+              <h3 class="font-display font-bold text-base text-[#0b2218] leading-snug">${dish.name}</h3>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">${dish.desc}</p>
+            </div>
+
+            <div class="mt-3.5 pt-3 border-t border-slate-100 space-y-3">
+              <!-- Etiquetas nutricionales -->
+              <div class="flex items-center justify-between gap-1 text-[11px] font-bold">
+                <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">${dish.kcal} kcal</span>
+                <span class="bg-[#e6f9c8] text-[#285207] px-2.5 py-1 rounded-lg">${dish.protein}</span>
+                <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">${dish.carbs}</span>
+              </div>
+
+              <!-- Precio + Selector de cantidad -->
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="font-display font-extrabold text-base text-[#0b2218]">${unitStr}</span>
+                  <span class="text-[11px] text-slate-400"> en pack</span>
+                </div>
+
+                ${qty > 0 ? `
+                  <div class="flex items-center gap-2 bg-[#f2fcd9] border border-[#c7ec7b] p-1 rounded-xl">
+                    <button onclick="changeQty(${dish.id}, -1)" class="w-7 h-7 rounded-lg bg-white text-[#0b2218] font-extrabold flex items-center justify-center shadow-xs hover:bg-slate-100 cursor-pointer">−</button>
+                    <span class="font-display font-extrabold text-sm text-[#0b2218] w-4 text-center">${qty}</span>
+                    <button onclick="changeQty(${dish.id}, 1)" class="w-7 h-7 rounded-lg bg-[#0b2218] text-white font-extrabold flex items-center justify-center hover:bg-emerald-900 cursor-pointer">+</button>
+                  </div>
+                ` : `
+                  <button onclick="changeQty(${dish.id}, 1)" class="bg-[#0b2218] hover:bg-emerald-900 text-white px-4 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer">
+                    + Añadir
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Actualizar estado barra bandeja
+      const count = getTotalTuppers();
+      const pct = Math.min(100, Math.round((count / state.packSize) * 100));
+      document.getElementById('tray-pill-counter').textContent = `${count}/${state.packSize}`;
+      document.getElementById('tray-count-text').textContent = `${count} / ${state.packSize} tuppers`;
+      document.getElementById('nav-tray-badge').textContent = `${count}/${state.packSize}`;
+      document.getElementById('mob-tray-badge').textContent = `${count}`;
+      document.getElementById('tray-progress-bar').style.width = `${pct}%`;
+
+      const desc = document.getElementById('tray-status-desc');
+      if (count === state.packSize) {
+        desc.textContent = '¡Bandeja completa! Lista para enviar a tu taquilla refrigerada.';
+      } else {
+        desc.textContent = `Añade ${state.packSize - count} tupper(s) más para completar tu pack semanal.`;
+      }
+    }
+
+    function confirmWeeklyOrder() {
+      const count = getTotalTuppers();
+      if (count < state.packSize) {
+        showToast(`Te faltan ${state.packSize - count} tupper(s) para completar tu pack.`);
+        return;
+      }
+      syncLockerSummary();
+      showToast('¡Bandeja confirmada! Asignada a Taquilla #14.');
+      navigate('locker');
+    }
+
+    function syncLockerSummary() {
+      const items = [];
+      for (const dish of state.dishes) {
+        const q = state.quantities[dish.id] || 0;
+        if (q > 0) items.push({ ...dish, qty: q });
+      }
+      const total = getTotalTuppers();
+      document.getElementById('locker-tupper-count').textContent = `${total} tuppers listos`;
+      document.getElementById('locker-dishes-list').innerHTML = items.map(d => `
+        <span class="inline-flex items-center gap-2 bg-white/10 border border-white/15 pl-1.5 pr-3 py-1 rounded-full text-xs font-semibold text-white">
+          <img src="${d.image}" alt="${d.name}" class="w-6 h-6 rounded-full object-cover border border-white/30"/>
+          <span>${d.qty > 1 ? d.qty + '× ' : ''}${d.name.split(' con ')[0]}</span>
+        </span>
+      `).join('');
+    }
+
+    function inspectMapNode(title, detail) {
+      document.getElementById('map-node-title').textContent = title;
+      document.getElementById('map-node-detail').textContent = detail;
+    }
+
+    let qrInterval = null;
+    function openQrModal() {
+      const modal = document.getElementById('qr-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const btn = document.getElementById('btn-simulate-unlock');
+      btn.textContent = 'Simular escaneo en taquilla 🔓';
+      btn.className = 'w-full bg-[#0b2218] hover:bg-emerald-900 text-white font-bold py-3 rounded-2xl text-sm transition cursor-pointer';
+
+      let seconds = 120;
+      clearInterval(qrInterval);
+      qrInterval = setInterval(() => {
+        seconds--;
+        if (seconds <= 0) seconds = 120;
+        const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const s = String(seconds % 60).padStart(2, '0');
+        document.getElementById('qr-timer').textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function closeQrModal() {
+      const modal = document.getElementById('qr-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      clearInterval(qrInterval);
+    }
+
+    function simulateLockerUnlock() {
+      const btn = document.getElementById('btn-simulate-unlock');
+      btn.textContent = '✅ ¡Puerta #14 abierta! Retira tus tuppers';
+      btn.className = 'w-full bg-[#9ce82b] text-[#0b2218] font-extrabold py-3 rounded-2xl text-sm transition';
+      showToast('Taquilla #14 desbloqueada · ¡Buen provecho!');
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(hideToast, 2200);
+    }
+
+    function hideToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.add('hidden');
+      toast.classList.remove('flex');
+    }
+
+    navigate('onboarding');
+    renderMenu();
+    syncLockerSummary();
+  </script>
+</body>
+</html>
